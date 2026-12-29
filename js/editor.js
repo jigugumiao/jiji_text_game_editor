@@ -46,7 +46,7 @@
     if (meta.openingMusic) globalSettings.openingMusic = meta.openingMusic;
     if (meta.textContrast) globalSettings.textContrast = (meta.textContrast === 'scrim') ? 'auto' : meta.textContrast;
     if (meta.playMode) globalSettings.playMode = (meta.playMode === 'galgame') ? 'galgame' : 'longform';
-    if (meta.appearance) globalSettings.appearance = Object.assign({}, DEFAULT_APPEARANCE, meta.appearance);
+    globalSettings.appearance = meta.appearance ? Object.assign({}, DEFAULT_APPEARANCE, meta.appearance) : null;
     if (meta.toy) globalSettings.toy = meta.toy;
   }
   (async function loadGlobal() {
@@ -2322,7 +2322,12 @@
     window.addEventListener('resize', syncCardDraggable);
 
     // 文件导入
-    $('#file-bg').addEventListener('change', (e) => { const f = e.target.files; e.target.value = ''; importFiles(f, 'background', 'image'); });
+    $('#file-bg').addEventListener('change', (e) => {
+      // 清空选择框也会清空实时 FileList，先保存本次选择。
+      const files = Array.from(e.target.files || []);
+      e.target.value = '';
+      if (files.length) importFiles(files, 'background', 'image');
+    });
     $('#file-overlay').addEventListener('change', (e) => {
       const files = Array.from(e.target.files || []);
       e.target.value = '';
@@ -3889,6 +3894,11 @@
   }
 
   function applyEditorFont() {
+    const size = globalSettings.appearance && globalSettings.appearance.fontSize;
+    if (storyVisualEditor) storyVisualEditor.style.setProperty('--editor-body-size', size ? size + 'px' : '');
+    storyText.style.fontSize = storyPreview.style.fontSize = size ? size + 'px' : '';
+    lastLnCount = -1;
+    scheduleLineNumbers();
     let style = document.getElementById('custom-font-style');
     const fallback = "-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif";
     const hasCustom = !!(globalSettings.font && globalSettings.font.src);
@@ -4383,7 +4393,7 @@
     });
     function galParts() { return galBoxParts(getAppearance().galBoxColor); }
     function setGal(r,g,b,a){ return 'rgba(' + Math.round(r) + ',' + Math.round(g) + ',' + Math.round(b) + ',' + a + ')'; }
-    box.querySelector('#ap-fontsize').addEventListener('input', function() { $('#ap-fs-val').textContent = this.value + 'px'; saveAppearance({ fontSize: parseInt(this.value, 10) }); applyPreview(); });
+    box.querySelector('#ap-fontsize').addEventListener('input', function() { $('#ap-fs-val').textContent = this.value + 'px'; saveAppearance({ fontSize: parseInt(this.value, 10) }); applyPreview(); applyEditorFont(); });
     box.querySelector('#ap-titlefont').addEventListener('change', function() { saveAppearance({ titleFont: this.value }); applyPreview(); });
     box.querySelector('#ap-bodyfont').addEventListener('change', function() { saveAppearance({ bodyFont: this.value }); applyPreview(); applyEditorFont(); });
     box.querySelector('#ap-dividerfont').addEventListener('change', function() { saveAppearance({ dividerFont: this.value }); applyPreview(); });

@@ -2329,6 +2329,11 @@ __STORY_DATA__
   // 公式：可用高度 = 框高 - 上下 padding；单行高 = fontSize * 1.6(行高)；3 行 + 2 处行间距(各10px)。
   function fitGalgameFont(){
     if (!GALGAME || !msgList) return;
+    // 项目字号优先，未配置的旧项目沿用自适应算法。溢出由 fitGalgameContent 处理。
+    if (APPEAR && APPEAR.fontSize) {
+      msgList.style.setProperty('--gal-font-size', (APPEAR.fontSize | 0) + 'px');
+      return;
+    }
     const cs = getComputedStyle(msgList);
     const pt = parseFloat(cs.paddingTop) || 0;
     const pb = parseFloat(cs.paddingBottom) || 0;

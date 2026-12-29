@@ -2347,9 +2347,11 @@
     });
     $('#file-item').addEventListener('change', (e) => { const f = e.target.files[0]; e.target.value = ''; importBundle(f); });
     $('#file-audio').addEventListener('change', (e) => {
-      const f = e.target.files; const lib = pendingAudioLib; e.target.value = '';
+      const files = Array.from(e.target.files || []);
+      const lib = pendingAudioLib;
+      e.target.value = '';
       pendingAudioLib = null;
-      if (lib) importFiles(f, lib, 'audio');
+      if (lib && files.length) importFiles(files, lib, 'audio');
     });
 
     // 右侧库拖拽文件导入
